@@ -1,4 +1,5 @@
 include { NCBI_DATASETS_DOWNLOAD_GENOME } from '../modules/datasets/download'
+include { NCBI_DATASETS_DOWNLOAD_VIRUS  } from '../modules/datasets/download'
 include { SRACHA_GET                    } from '../modules/sracha/sracha'
 include { RASUSA_READS                  } from '../modules/rasusa/reads'
 include { SIMULATE_SPIKE_IN             } from '../subworkflows/simulate_spike_in'
@@ -7,9 +8,9 @@ include { UPLOAD                        } from '../modules/upload/upload'
 
 workflow HYDRASIM {
     take:
-    ch_reference_rows // channel: [ val(meta: [id, accession, taxon_id, study_id]), path(fasta) ]
-    ch_dataset_rows // channel: [ val(meta: [id, accession, source_climb_id]), path(reads) ]
-    ch_coverages // channel: val(coverage: Float)
+    ch_reference_rows               // channel: [ val(meta: [id, accession, taxon_id, study_id]), path(fasta) ]
+    ch_dataset_rows                 // channel: [ val(meta: [id, accession, source_climb_id]), path(reads) ]
+    ch_coverages                    // channel: val(coverage: Float)
     val_downsample_background
     val_downsample_bases
     val_tag_simulated_reads
@@ -27,11 +28,16 @@ workflow HYDRASIM {
         .filter { meta, _fasta -> meta.accession }
         .map { meta, _fasta -> tuple(meta, meta.accession) }
 
-    NCBI_DATASETS_DOWNLOAD_GENOME(ch_reference_downloads)
+    ch_genome_downloads = ch_reference_downloads.filter { _meta, accession -> accession.startsWith('GCA_') || accession.startsWith('GCF_') }
+    ch_virus_downloads = ch_reference_downloads.filter { _meta, accession -> !(accession.startsWith('GCA_') || accession.startsWith('GCF_')) }
+
+    NCBI_DATASETS_DOWNLOAD_GENOME(ch_genome_downloads)
+    NCBI_DATASETS_DOWNLOAD_VIRUS(ch_virus_downloads)
 
     ch_references = ch_reference_rows
         .filter { _meta, fasta -> fasta }
         .mix(NCBI_DATASETS_DOWNLOAD_GENOME.out.fasta)
+        .mix(NCBI_DATASETS_DOWNLOAD_VIRUS.out.fasta)
 
     // prep fastqs
     ch_dataset_downloads = ch_dataset_rows
@@ -94,10 +100,10 @@ workflow HYDRASIM {
     ch_metadata = channel.empty()
 
     if (val_generate_metadata) {
+        // the metadata script needs a million inputs so they are jsonified (into jsonl) first
         ch_metadata_records = SIMULATE_SPIKE_IN.out.reads
             .join(SIMULATE_SPIKE_IN.out.simulated_stats)
             .map { meta, reads, stats ->
-                // the metadata script needs a million inputs so they are jsonified (into jsonl) first
                 groovy.json.JsonOutput.toJson(
                     [dataset_id: meta.dataset_id, source_climb_id: meta.source_climb_id, accession: meta.accession, ref_id: meta.ref_id, coverage: meta.coverage, badread_length: meta.badread_length, ref_taxon_id: meta.ref_taxon_id, study_id: meta.ref_study_id, reads: "${workflow.outputDir}/${meta.ref_id}/${meta.dataset_id}/full/${reads.name}", stats: stats.name]
                 )
@@ -128,9 +134,9 @@ workflow HYDRASIM {
     }
 
     emit:
-    reads           = SIMULATE_SPIKE_IN.out.reads // channel: [ val(meta), path(fastq.gz) ]
+    reads           = SIMULATE_SPIKE_IN.out.reads           // channel: [ val(meta), path(fastq.gz) ]
     simulated_reads = SIMULATE_SPIKE_IN.out.simulated_reads // channel: [ val(meta), path(fastq.gz) ]
     simulated_stats = SIMULATE_SPIKE_IN.out.simulated_stats // channel: [ val(meta), path(seqkit_stats.tsv) ]
-    summary         = ch_summary // channel: path(simulated_summary.tsv)
-    metadata        = ch_metadata // channel: path(metadata.csv)
+    summary         = ch_summary                            // channel: path(simulated_summary.tsv)
+    metadata        = ch_metadata                           // channel: path(metadata.csv)
 }

@@ -7,7 +7,7 @@ include { BADREAD_READ_IDENTITY                                } from '../module
 
 workflow SIMULATE_SPIKE_IN {
     take:
-    ch_recipes // channel: [ val(meta), path(ref_fasta), val(coverage), path(background_reads) ]
+    ch_recipes              // channel: [ val(meta), path(ref_fasta), val(coverage), path(background_reads) ]
     val_tag_simulated_reads
     val_badread_per_segment
 
@@ -46,6 +46,6 @@ workflow SIMULATE_SPIKE_IN {
 
     emit:
     reads           = FASTQ_CONCAT_BACKGROUND.out.reads // channel: [ val(meta), path(fastq.gz) ]
-    simulated_reads = ch_simulated_reads // channel: [ val(meta), path(fastq.gz) ]
-    simulated_stats = BADREAD_READ_IDENTITY.out.tsv // channel: [ val(meta), path(seqkit_stats.tsv) ]
+    simulated_reads = ch_simulated_reads                // channel: [ val(meta), path(fastq.gz) ]
+    simulated_stats = BADREAD_READ_IDENTITY.out.tsv     // channel: [ val(meta), path(seqkit_stats.tsv) ]
 }
