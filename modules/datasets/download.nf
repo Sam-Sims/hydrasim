@@ -1,6 +1,6 @@
 process NCBI_DATASETS_DOWNLOAD_GENOME {
     tag "${meta.id}"
-    label 'process_low'
+    label 'process_single'
 
     container 'community.wave.seqera.io/library/ncbi-datasets-cli_unzip:ec913708564558ae'
 
@@ -23,7 +23,7 @@ process NCBI_DATASETS_DOWNLOAD_GENOME {
 
 process NCBI_DATASETS_DOWNLOAD_VIRUS {
     tag "${meta.id}"
-    label 'process_low'
+    label 'process_single'
 
     container 'community.wave.seqera.io/library/ncbi-datasets-cli_unzip:ec913708564558ae'
 
