@@ -55,6 +55,17 @@
         "type": "string",
         "pattern": "^[A-Za-z0-9._-]+$",
         "errorMessage": "study_id must be provided and contain only letters, digits, '.', '_' or '-'"
+      },
+      "extra_info": {
+        "meta": ["extra_info"],
+        "anyOf": [
+          { "const": "" },
+          {
+            "type": "string",
+            "pattern": "^[^=|,]+=[^|,]*(\\|[^=|,]+=[^|,]*)*$"
+          }
+        ],
+        "errorMessage": "extra_info should be blank or key=value pairs separated by |"
       }
     },
     "required": ["id", "study_id"],

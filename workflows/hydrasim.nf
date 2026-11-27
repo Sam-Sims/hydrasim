@@ -75,6 +75,7 @@ workflow HYDRASIM {
                 badread_length: badread_length,
                 ref_taxon_id: ref_meta.taxon_id,
                 ref_study_id: ref_meta.study_id,
+                ref_extra_info: ref_meta.extra_info,
                 accession: dataset_meta.accession,
                 source_climb_id: dataset_meta.source_climb_id,
             ]
@@ -105,7 +106,7 @@ workflow HYDRASIM {
             .join(SIMULATE_SPIKE_IN.out.simulated_stats)
             .map { meta, reads, stats ->
                 groovy.json.JsonOutput.toJson(
-                    [dataset_id: meta.dataset_id, source_climb_id: meta.source_climb_id, accession: meta.accession, ref_id: meta.ref_id, coverage: meta.coverage, badread_length: meta.badread_length, ref_taxon_id: meta.ref_taxon_id, study_id: meta.ref_study_id, reads: "${workflow.outputDir}/${meta.ref_id}/${meta.dataset_id}/full/${reads.name}", stats: stats.name]
+                    [dataset_id: meta.dataset_id, source_climb_id: meta.source_climb_id, accession: meta.accession, ref_id: meta.ref_id, coverage: meta.coverage, badread_length: meta.badread_length, ref_taxon_id: meta.ref_taxon_id, study_id: meta.ref_study_id, extra_info: meta.ref_extra_info, reads: "${workflow.outputDir}/${meta.ref_id}/${meta.dataset_id}/full/${reads.name}", stats: stats.name]
                 )
             }
             .collectFile(name: 'metadata_records.jsonl', newLine: true, sort: true)

@@ -12,6 +12,7 @@ def main() -> None:
             sys.stdout,
             fieldnames=reader.fieldnames + ["mean_read_identity"],
             delimiter="\t",
+            lineterminator="\n",
         )
         writer.writeheader()
 

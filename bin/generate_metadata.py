@@ -110,6 +110,9 @@ def main() -> None:
             "downsample_bases": args.downsample_bases,
             **stats,
         }
+        # blank or missing cells arrive as [] from nf-schema
+        extra = record.get("extra_info") or ""
+        methods["extra_info"] = dict(kv.split("=", 1) for kv in extra.split("|") if kv)
 
         run_id = str(uuid.uuid4())
         taxon_id = record["ref_taxon_id"]

@@ -1,3 +1,3 @@
-id,accession,path,taxon_id,study_id
-SARS-CoV-2,GCF_009858895.2,,2697049,test
-SARS-CoV-2_virus,NC_045512.2,,2697049,test
+id,accession,path,taxon_id,study_id,extra_info
+SARS-CoV-2,GCF_009858895.2,,2697049,test,
+SARS-CoV-2_virus,NC_045512.2,,2697049,test,a=b|c=d
